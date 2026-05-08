@@ -186,5 +186,9 @@ sphinx_*/
 # Rust analyzer configuration
 /rust-project.json
 
+# Local project workflow outputs
+/out/
+/artifacts/
+
 # bc language scripts (not LLVM bitcode)
 !kernel/time/timeconst.bc

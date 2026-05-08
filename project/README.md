@@ -1,0 +1,66 @@
+# Kernel Project Layout (Raspberry Pi 3)
+
+## Structure
+- `project/boards/rpi3.env`: board-level variables (arch, dtb, toolchain prefix).
+- `project/configs/rpi3.fragment`: config fragment applied on top of `arm64 defconfig`.
+- `project/scripts/build-rpi3.sh`: clean out-of-tree build into `out/rpi3`.
+- `project/scripts/stage-rpi3.sh`: copy `kernel8.img` + DTB to boot partition and install modules.
+- `project/scripts/clean.sh`: full clean (`mrproper`) and remove `out/`, `artifacts/`.
+- `out/rpi3`: build output (ignored by git).
+- `artifacts/rpi3`: packaged boot artifacts (ignored by git).
+
+## Build From Scratch
+```bash
+./project/scripts/clean.sh
+./project/scripts/build-rpi3.sh
+```
+
+Default build is board-only: `Image + modules + bcm2837-rpi-3-b.dtb`.
+
+Build all ARM64 DTBs only when needed:
+```bash
+./project/scripts/build-rpi3.sh --all-dtbs
+```
+
+## Configure Kernel (Any Board)
+1. Identify architecture and device tree for the board.
+2. Start from architecture defconfig.
+3. Apply your board fragment.
+4. Tune with `menuconfig`.
+5. Freeze final minimal config.
+
+Example flow:
+```bash
+export ARCH=arm64
+export CROSS_COMPILE=aarch64-linux-gnu-
+export O=$PWD/out/<board-name>
+
+make O=$O defconfig
+./scripts/kconfig/merge_config.sh -m -O $O $O/.config project/configs/<board>.fragment
+make O=$O olddefconfig
+make O=$O menuconfig
+make O=$O olddefconfig
+make O=$O savedefconfig
+```
+
+Notes:
+- Keep board-specific overrides in `project/configs/<board>.fragment`.
+- Use `scripts/diffconfig` to compare configs:
+```bash
+scripts/diffconfig out/<board-name>/.config out/<other-board>/.config
+```
+
+## Stage To SD Card
+```bash
+./project/scripts/stage-rpi3.sh /media/$USER/bootfs /media/$USER/rootfs
+```
+
+## Raspberry Pi Boot Config
+Use this in `config.txt` on boot partition:
+
+```ini
+arm_64bit=1
+kernel=kernel8.img
+device_tree=bcm2837-rpi-3-b.dtb
+enable_uart=1
+```
