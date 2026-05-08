@@ -7,6 +7,7 @@
 - `project/scripts/build-uboot-rpi3.sh`: build U-Boot for Pi3 into `out/u-boot-rpi3`.
 - `project/configs/uboot-rpi3.fragment`: U-Boot config overrides for Pi3.
 - `project/scripts/stage-rpi3.sh`: copy `kernel8.img` + DTB to boot partition and install modules.
+- `project/rootfs-overlay/`: files copied into target rootfs during stage.
 - `project/scripts/clean.sh`: full clean (`mrproper`) and remove `out/`, `artifacts/`.
 - `out/rpi3`: build output (ignored by git).
 - `artifacts/rpi3`: packaged boot artifacts (ignored by git).
@@ -56,6 +57,22 @@ scripts/diffconfig out/<board-name>/.config out/<other-board>/.config
 ```bash
 ./project/scripts/stage-rpi3.sh /media/$USER/bootfs /media/$USER/rootfs
 ```
+
+## Sample App (Systemd Service)
+Sample app source (C) is in:
+- `project/apps/sample-app/main.c`
+- `project/scripts/build-sample-app.sh`
+
+Systemd files are in:
+- `project/rootfs-overlay/etc/systemd/system/sample-app.service`
+- `project/rootfs-overlay/etc/default/sample-app`
+
+`stage-rpi3.sh` automatically copies `project/rootfs-overlay` into rootfs, so
+`sample-app.service` is enabled by default via:
+- `project/rootfs-overlay/etc/systemd/system/multi-user.target.wants/sample-app.service`
+
+`stage-rpi3.sh` also cross-compiles the C app and places binary at:
+- `/usr/local/bin/sample-app` in target rootfs
 
 ## Use U-Boot (Optional)
 U-Boot source is expected at `third_party/u-boot` by default.

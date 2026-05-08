@@ -28,6 +28,9 @@ DTB_FILE_NAME="$(basename "${DTB_FULL_PATH}")"
 UBOOT_OUT_DIR="${UBOOT_OUT_DIR:-${ROOT_DIR}/out/u-boot-${BOARD_NAME}}"
 UBOOT_BIN_PATH="${UBOOT_BIN_PATH:-${UBOOT_OUT_DIR}/${UBOOT_BINARY}}"
 UBOOT_BOOT_KERNEL_NAME="${UBOOT_BOOT_KERNEL_NAME:-Image}"
+ROOTFS_OVERLAY_DIR="${ROOTFS_OVERLAY_DIR:-${ROOT_DIR}/project/rootfs-overlay}"
+SAMPLE_APP_SRC="${SAMPLE_APP_SRC:-${ROOT_DIR}/project/apps/sample-app/main.c}"
+SAMPLE_APP_BUILD_SCRIPT="${ROOT_DIR}/project/scripts/build-sample-app.sh"
 
 if [[ ! -f "${IMAGE_PATH}" ]]; then
   echo "Missing kernel image: ${IMAGE_PATH}" >&2
@@ -48,6 +51,14 @@ cp "${ARTIFACT_DIR}/${DTB_FILE_NAME}" "${BOOT_DIR}/"
 
 make -C "${ROOT_DIR}" O="${OUT_DIR}" ARCH="${ARCH}" CROSS_COMPILE="${CROSS_COMPILE}" \
   INSTALL_MOD_PATH="${ROOTFS_DIR}" modules_install
+
+if [[ -d "${ROOTFS_OVERLAY_DIR}" ]]; then
+  cp -a "${ROOTFS_OVERLAY_DIR}/." "${ROOTFS_DIR}/"
+fi
+
+if [[ -f "${SAMPLE_APP_SRC}" ]]; then
+  "${SAMPLE_APP_BUILD_SCRIPT}" "${ROOTFS_DIR}/usr/local/bin/sample-app"
+fi
 
 if [[ "${WITH_UBOOT}" -eq 1 ]]; then
   if [[ ! -f "${UBOOT_BIN_PATH}" ]]; then
@@ -89,6 +100,12 @@ fi
 
 echo "Staged to boot: ${BOOT_DIR}"
 echo "Staged modules to: ${ROOTFS_DIR}"
+if [[ -d "${ROOTFS_OVERLAY_DIR}" ]]; then
+  echo "Applied rootfs overlay: ${ROOTFS_OVERLAY_DIR}"
+fi
+if [[ -f "${SAMPLE_APP_SRC}" ]]; then
+  echo "Built and staged C sample app: ${ROOTFS_DIR}/usr/local/bin/sample-app"
+fi
 if [[ "${WITH_UBOOT}" -eq 1 ]]; then
   echo "U-Boot staged: ${BOOT_DIR}/${UBOOT_BINARY}"
   echo "U-Boot boot menu: ${BOOT_DIR}/extlinux/extlinux.conf"

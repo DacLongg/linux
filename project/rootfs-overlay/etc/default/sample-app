@@ -1,0 +1,2 @@
+INTERVAL=5
+LOG_FILE=/var/log/sample-app.log

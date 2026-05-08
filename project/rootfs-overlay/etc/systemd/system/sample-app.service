@@ -1,0 +1,14 @@
+[Unit]
+Description=Sample App Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/default/sample-app
+ExecStart=/usr/local/bin/sample-app
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
