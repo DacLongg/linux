@@ -4,6 +4,8 @@
 - `project/boards/rpi3.env`: board-level variables (arch, dtb, toolchain prefix).
 - `project/configs/rpi3.fragment`: config fragment applied on top of `arm64 defconfig`.
 - `project/scripts/build-rpi3.sh`: clean out-of-tree build into `out/rpi3`.
+- `project/scripts/build-uboot-rpi3.sh`: build U-Boot for Pi3 into `out/u-boot-rpi3`.
+- `project/configs/uboot-rpi3.fragment`: U-Boot config overrides for Pi3.
 - `project/scripts/stage-rpi3.sh`: copy `kernel8.img` + DTB to boot partition and install modules.
 - `project/scripts/clean.sh`: full clean (`mrproper`) and remove `out/`, `artifacts/`.
 - `out/rpi3`: build output (ignored by git).
@@ -54,6 +56,28 @@ scripts/diffconfig out/<board-name>/.config out/<other-board>/.config
 ```bash
 ./project/scripts/stage-rpi3.sh /media/$USER/bootfs /media/$USER/rootfs
 ```
+
+## Use U-Boot (Optional)
+U-Boot source is expected at `third_party/u-boot` by default.
+U-Boot build flow is: `defconfig -> merge project/configs/uboot-rpi3.fragment -> olddefconfig -> build`.
+
+Build U-Boot:
+```bash
+./project/scripts/build-uboot-rpi3.sh
+```
+
+Stage Linux + modules + U-Boot:
+```bash
+./project/scripts/stage-rpi3.sh --with-uboot /media/$USER/bootfs /media/$USER/rootfs
+```
+
+This creates:
+- `/boot/u-boot.bin`
+- `/boot/Image` and `/boot/bcm2837-rpi-3-b.dtb`
+- `/boot/extlinux/extlinux.conf`
+- `/boot/config.uboot.txt` (snippet to merge into `config.txt`)
+
+Merge `config.uboot.txt` lines into your `config.txt` to chainload U-Boot.
 
 ## Raspberry Pi Boot Config
 Use this in `config.txt` on boot partition:

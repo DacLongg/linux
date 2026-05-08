@@ -189,6 +189,7 @@ sphinx_*/
 # Local project workflow outputs
 /out/
 /artifacts/
+/third_party/u-boot/
 
 # bc language scripts (not LLVM bitcode)
 !kernel/time/timeconst.bc
